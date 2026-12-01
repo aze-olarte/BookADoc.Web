@@ -158,18 +158,6 @@ describe('AppointmentService', () => {
     });
   });
 
-  describe('setAdminStatusOptions()', () => {
-    it.each([
-      ['Pending', ['Confirmed', 'Cancelled']],
-      ['Confirmed', ['Completed', 'Cancelled']],
-      ['Completed', []],
-      ['Cancelled', []],
-      ['Unknown', []],
-    ])('from %s should offer %j', (status, expected) => {
-      expect(service.setAdminStatusOptions(status)).toEqual(expected);
-    });
-  });
-
   describe('getStatusDropdownOptions()', () => {
     it('should use the patient rules for a Patient', () => {
       const spy = vi.spyOn(service, 'setPatientStatusOptions');
@@ -187,15 +175,6 @@ describe('AppointmentService', () => {
 
       expect(spy).toHaveBeenCalledWith('Pending');
       expect(result).toEqual(['Confirmed']);
-    });
-
-    it('should use the admin rules for an Admin', () => {
-      const spy = vi.spyOn(service, 'setAdminStatusOptions');
-
-      const result = service.getStatusDropdownOptions('Admin', 'Pending');
-
-      expect(spy).toHaveBeenCalledWith('Pending');
-      expect(result).toEqual(['Confirmed', 'Cancelled']);
     });
 
     it('should return no options for any role once the appointment is closed', () => {

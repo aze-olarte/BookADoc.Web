@@ -44,7 +44,7 @@ export class AppointmentService {
     } else if (role === UserRole.Doctor) {
       return this.setDoctorStatusOptions(status);
     }
-    return this.setAdminStatusOptions(status);
+    return [];
   }
 
   setPatientStatusOptions(currentStatus: string): string[] {
@@ -57,15 +57,6 @@ export class AppointmentService {
   setDoctorStatusOptions(currentStatus: string) {
     if (currentStatus === 'Pending') {
       return ['Confirmed'];
-    } else if (currentStatus === 'Confirmed') {
-      return ['Completed', 'Cancelled'];
-    }
-    return [];
-  }
-
-  setAdminStatusOptions(currentStatus: string) {
-    if (currentStatus === 'Pending') {
-      return ['Confirmed', 'Cancelled'];
     } else if (currentStatus === 'Confirmed') {
       return ['Completed', 'Cancelled'];
     }
