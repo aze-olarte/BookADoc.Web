@@ -41,6 +41,27 @@ Use these against a seeded local API (password `P@ssw0rd`):
 | Doctor | doctor1@bookadoc.com |
 | Patient | patient1@bookadoc.com |
 
+## Live Demo
+ 
+- **App:** https://bookadoc-medibook.netlify.app/
+- **API:** https://bookadoc-6drv.onrender.com
+The demo runs on free tiers, so the first visit after a period of inactivity can take a minute or more while the API and database wake up. If you see the login page or an error at first, wait a moment and reload.
+ 
+## Deployment
+ 
+The frontend is hosted on Netlify. The production `apiUrl` is the relative path `/api`, and a `public/_redirects` file tells Netlify to forward `/api/*` to the API on Render:
+ 
+```
+/api/*  https://bookadoc-6drv.onrender.com/api/:splat  200
+/*      /index.html                                    200
+```
+ 
+- The first rule makes the browser talk only to the Netlify domain, so the HttpOnly refresh cookie stays same-site and no CORS setup is needed in production.
+- The second rule serves the Angular app for every other URL, so reloading a client-side route doesn't return a 404.
+- Build settings: build command `npm run build`, publish directory is the `dist/.../browser` folder. Pushes to the repo redeploy automatically.
+- For local development, `apiUrl` stays pointed at `http://localhost:5083/api` through the development environment file.
+
+
 ## How Auth Works Here
 
 - The **access token is kept in memory** (not localStorage), and the user's details live in a signal in `AuthService`.
