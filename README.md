@@ -1,59 +1,54 @@
-# BookAdocWeb
+# BookADoc Web
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.7.
+Angular frontend for BookADoc, a doctor appointment booking app. It talks to the [BookADoc API](https://github.com/aze-olarte/BookADoc).
 
-## Development server
+> **About this project:** the backend is the main practice project (.NET APIs, auth, tokens, error handling). This frontend is a supplement for practicing Angular signals. Most of the tests and styling were generated with AI.
 
-To start a local development server, run:
+## Tech Stack
 
-```bash
-ng serve
-```
+- Angular 21 (standalone components, signals), TypeScript 5.9, RxJS 7.8
+- Angular Material and CDK
+- FullCalendar 6 (core, interaction, timegrid) for availability and appointments
+- date-fns 4
+- Vitest with jsdom for tests, Prettier for formatting
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Getting Started
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+**Prerequisites:** a current Node LTS with npm 10.9.2, and the [BookADoc API](https://github.com/aze-olarte/BookADoc) running locally.
 
 ```bash
-ng generate --help
+npm install
+npm start
 ```
 
-## Building
+The app runs at `http://localhost:4200`. Make sure `apiUrl` in `src/environments/environment.ts` points to the API (`http://localhost:5083/api` by default). The API's CORS policy only allows `http://localhost:4200`.
 
-To build the project run:
+| Script | Description |
+|---|---|
+| `npm start` | Dev server |
+| `npm run build` | Production build |
+| `npm run watch` | Development build in watch mode |
+| `npm test` | Unit tests (Vitest) |
+| `npm run format` | Format `src/**/*.{ts,html,scss}` with Prettier |
 
-```bash
-ng build
-```
+### Demo accounts
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Use these against a seeded local API (password `P@ssw0rd`):
 
-## Running unit tests
+| Role | Email |
+|---|---|
+| Admin | admin@bookadoc.com |
+| Doctor | doctor1@bookadoc.com |
+| Patient | patient1@bookadoc.com |
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## How Auth Works Here
 
-```bash
-ng test
-```
+- The **access token is kept in memory** (not localStorage), and the user's details live in a signal in `AuthService`.
+- The **refresh token is an HttpOnly cookie** set by the API. JavaScript can't read it, so requests that need it use `withCredentials: true`.
+- `authInterceptor` adds the bearer token. On a 401 it calls `/auth/refresh` once (concurrent 401s share the same call) and retries the request. If the refresh fails, the session is cleared and the user goes to login.
+- `errorInterceptor` shows error toasts. It is registered before `authInterceptor`, so it only sees the final outcome.
+- An **app initializer** calls `/auth/refresh` on startup so the session survives a page reload.
 
-## Running end-to-end tests
+## Appointment Statuses
 
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Pending, Confirmed, Completed, Cancelled. Patients can cancel until an appointment is completed. Doctors and admins move appointments from Pending to Confirmed, then to Completed or Cancelled. See the API README for the full rules.
